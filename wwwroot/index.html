@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бильярд на Менделеевской — Бронирование столов</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap');
+
+:root {
+  --bg: #0f1114;
+  --bg2: #1a1d23;
+  --bg3: #22262e;
+  --card: #1e2128;
+  --border: #2d3340;
+  --green: #2ecc71;
+  --green-dim: #1a7a42;
+  --gold: #d4a44c;
+  --gold-dim: #a07830;
+  --red: #e74c3c;
+  --text: #e8e6e3;
+  --text2: #9ca3af;
+  --text3: #6b7280;
+  --radius: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.logo span { color: var(--text2); font-size: 14px; font-family: 'Source Sans 3'; margin-left: 8px; }
+
+.header-nav { display: flex; gap: 8px; align-items: center; }
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all .2s;
+}
+
+.nav-btn:hover { border-color: var(--gold); color: var(--gold); }
+.nav-btn.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 600; }
+
+.nav-btn.logout {
+  border-color: var(--red);
+  color: var(--red);
+}
+.nav-btn.logout:hover { background: var(--red); color: #fff; }
+
+.user-info {
+  color: var(--text2);
+  font-size: 13px;
+  margin-right: 12px;
+}
+.user-info strong { color: var(--gold); }
+
+/* ===== MAIN ===== */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* ===== AUTH PAGES ===== */
+.auth-container {
+  max-width: 420px;
+  margin: 60px auto;
+}
+
+.auth-container h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.auth-container p.subtitle {
+  color: var(--text2);
+  margin-bottom: 32px;
+  font-size: 15px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .2s;
+}
+
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--gold);
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 28px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: #fff;
+  width: 100%;
+}
+.btn-primary:hover { background: #27ae60; }
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--bg);
+}
+.btn-gold:hover { background: var(--gold-dim); }
+
+.btn-danger {
+  background: transparent;
+  border: 1px solid var(--red);
+  color: var(--red);
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.btn-danger:hover { background: var(--red); color: #fff; }
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  text-decoration: underline;
+  margin-top: 16px;
+}
+
+.error-msg {
+  background: rgba(231, 76, 60, 0.15);
+  border: 1px solid var(--red);
+  color: var(--red);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 14px;
+  display: none;
+}
+
+.success-msg {
+  background: rgba(46, 204, 113, 0.15);
+  border: 1px solid var(--green);
+  color: var(--green);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 14px;
+  display: none;
+}
+
+/* ===== TABLES PAGE ===== */
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  color: var(--gold);
+  margin-bottom: 24px;
+}
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.table-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: border-color .2s;
+}
+.table-card:hover { border-color: var(--gold-dim); }
+
+.table-card .type-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.type-russian { background: rgba(46, 204, 113, 0.15); color: var(--green); }
+.type-pool { background: rgba(212, 164, 76, 0.15); color: var(--gold); }
+
+.table-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.table-card .price {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.table-card .price span { font-size: 14px; font-weight: 400; color: var(--text2); }
+
+/* ===== BOOKING FORM ===== */
+.booking-section {
+  margin-top: 40px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+.booking-section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+.booking-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .booking-row { grid-template-columns: 1fr; }
+}
+
+/* ===== MY BOOKINGS ===== */
+.booking-list { display: flex; flex-direction: column; gap: 12px; }
+
+.booking-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.booking-item .info h4 { font-size: 16px; margin-bottom: 4px; }
+.booking-item .info p { font-size: 14px; color: var(--text2); }
+
+.booking-item .meta {
+  text-align: right;
+}
+.booking-item .meta .cost {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.booking-item .meta .status {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.status-active { background: rgba(46, 204, 113, 0.15); color: var(--green); }
+.status-cancelled { background: rgba(231, 76, 60, 0.15); color: var(--red); }
+.status-pending { background: rgba(212, 164, 76, 0.15); color: var(--gold); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+  font-size: 15px;
+}
+
+/* ===== HIDDEN ===== */
+.hidden { display: none !important; }
+
+/* ===== MANAGE TABLES ===== */
+.manage-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.manage-card .info { flex: 1; }
+.manage-card .info h4 { font-size: 16px; margin-bottom: 4px; }
+.manage-card .info p { font-size: 14px; color: var(--text2); }
+
+.manage-card .actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.manage-card input, .manage-card select {
+  padding: 8px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  width: 100px;
+}
+
+.manage-card select { width: 140px; }
+.manage-card input.name-input { width: 140px; }
+
+.btn-small {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.btn-save { background: var(--green); color: #fff; }
+.btn-save:hover { background: #27ae60; }
+
+.btn-delete { background: transparent; border: 1px solid var(--red); color: var(--red); }
+.btn-delete:hover { background: var(--red); color: #fff; }
+
+/* ===== NOTIFICATION BELL ===== */
+.bell-wrapper {
+  position: relative;
+  cursor: pointer;
+  margin-right: 4px;
+}
+
+.bell-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+}
+
+.bell-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.bell-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+
+/* ===== SCHEDULE HINT ===== */
+.schedule-hint {
+  background: rgba(212, 164, 76, 0.1);
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  color: var(--gold);
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Бильярд на Менделеевской</div>
+  <div class="header-nav">
+    <span class="user-info hidden" id="userInfo">Вы: <strong id="userName"></strong></span>
+    <button class="nav-btn" id="navTables" onclick="showPage('tables')">Столы</button>
+    <button class="nav-btn" id="navBookings" onclick="showPage('bookings')">Мои брони</button>
+    <div class="bell-wrapper hidden" id="bellWrapper" onclick="showPage('pending')">
+      <button class="bell-btn">🔔</button>
+      <div class="bell-badge hidden" id="bellBadge">0</div>
+    </div>
+    <button class="nav-btn hidden" id="navAdmin" onclick="showPage('admin')">Все брони</button>
+    <button class="nav-btn hidden" id="navManage" onclick="showPage('manage')">Управление</button>
+    <button class="nav-btn logout hidden" id="navLogout" onclick="logout()">Выход</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="page-login" class="auth-container">
+  <h1>Вход</h1>
+  <p class="subtitle">Войдите, чтобы забронировать стол</p>
+  <div class="error-msg" id="loginError"></div>
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" id="loginEmail" placeholder="ivan@mail.ru">
+  </div>
+  <div class="form-group">
+    <label>Пароль</label>
+    <input type="password" id="loginPassword" placeholder="••••••">
+  </div>
+  <button class="btn btn-primary" onclick="login()">Войти</button>
+  <br>
+  <button class="link-btn" onclick="showPage('register')">Нет аккаунта? Зарегистрироваться</button>
+</div>
+
+<!-- ===== REGISTER PAGE ===== -->
+<div id="page-register" class="auth-container hidden">
+  <h1>Регистрация</h1>
+  <p class="subtitle">Создайте аккаунт для бронирования</p>
+  <div class="error-msg" id="registerError"></div>
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" id="regEmail" placeholder="ivan@mail.ru">
+  </div>
+  <div class="form-group">
+    <label>Пароль</label>
+    <input type="password" id="regPassword" placeholder="Минимум 6 символов">
+  </div>
+  <div class="form-group">
+    <label>ФИО</label>
+    <input type="text" id="regName" placeholder="Иванов Иван Иванович">
+  </div>
+  <div class="form-group">
+    <label>Телефон</label>
+    <input type="tel" id="regPhone" placeholder="+79991234567">
+  </div>
+  <button class="btn btn-primary" onclick="register()">Зарегистрироваться</button>
+  <br>
+  <button class="link-btn" onclick="showPage('login')">Уже есть аккаунт? Войти</button>
+</div>
+
+<!-- ===== TABLES PAGE ===== -->
+<div id="page-tables" class="hidden">
+  <h1 class="page-title">Столы клуба</h1>
+  <div class="schedule-hint">🕐 Клуб работает ежедневно с 12:00 до 23:00. Минимальная длительность бронирования — 1 час.</div>
+  <div class="tables-grid" id="tablesGrid"></div>
+
+  <div class="booking-section hidden" id="bookingSection">
+    <h2>Забронировать стол</h2>
+    <div class="error-msg" id="bookingError"></div>
+    <div class="success-msg" id="bookingSuccess"></div>
+    <div class="booking-row">
+      <div class="form-group">
+        <label>Стол</label>
+        <select id="bookTable"></select>
+      </div>
+      <div class="form-group">
+        <label>Дата</label>
+        <input type="date" id="bookDate">
+      </div>
+      <div class="form-group">
+        <label>Время начала</label>
+        <select id="bookStart">
+          <option value="12">12:00</option>
+          <option value="13">13:00</option>
+          <option value="14">14:00</option>
+          <option value="15">15:00</option>
+          <option value="16">16:00</option>
+          <option value="17">17:00</option>
+          <option value="18" selected>18:00</option>
+          <option value="19">19:00</option>
+          <option value="20">20:00</option>
+          <option value="21">21:00</option>
+        </select>
+      </div>
+    </div>
+    <div class="booking-row" style="grid-template-columns: 1fr 1fr; margin-top: 8px;">
+      <div class="form-group">
+        <label>Время окончания</label>
+        <select id="bookEnd">
+          <option value="13">13:00</option>
+          <option value="14">14:00</option>
+          <option value="15">15:00</option>
+          <option value="16">16:00</option>
+          <option value="17">17:00</option>
+          <option value="18">18:00</option>
+          <option value="19">19:00</option>
+          <option value="20" selected>20:00</option>
+          <option value="21">21:00</option>
+          <option value="22">22:00</option>
+          <option value="23">23:00</option>
+        </select>
+      </div>
+      <div class="form-group" style="display: flex; align-items: flex-end;">
+        <button class="btn btn-gold" onclick="createBooking()" style="width:100%;">Забронировать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MY BOOKINGS PAGE ===== -->
+<div id="page-bookings" class="hidden">
+  <h1 class="page-title">Мои бронирования</h1>
+  <div class="booking-list" id="bookingsList"></div>
+</div>
+
+<!-- ===== PENDING BOOKINGS (BELL) ===== -->
+<div id="page-pending" class="hidden">
+  <h1 class="page-title">Новые заявки на бронирование</h1>
+  <div class="booking-list" id="pendingBookingsList"></div>
+</div>
+
+<!-- ===== ADMIN ALL BOOKINGS ===== -->
+<div id="page-admin" class="hidden">
+  <h1 class="page-title">Все бронирования (Администратор)</h1>
+  <div class="booking-list" id="adminBookingsList"></div>
+</div>
+
+<!-- ===== ADMIN MANAGE TABLES ===== -->
+<div id="page-manage" class="hidden">
+  <h1 class="page-title">Управление столами</h1>
+
+  <!-- Add new table form -->
+  <div class="booking-section" style="margin-top:0; margin-bottom: 24px;">
+    <h2>Добавить новый стол</h2>
+    <div class="error-msg" id="addTableError"></div>
+    <div class="success-msg" id="addTableSuccess"></div>
+    <div class="booking-row">
+      <div class="form-group">
+        <label>Название</label>
+        <input type="text" id="newTableName" placeholder="Стол №5">
+      </div>
+      <div class="form-group">
+        <label>Тип</label>
+        <select id="newTableType">
+          <option value="Русский">Русский бильярд</option>
+          <option value="Пул">Пул</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Цена за час, ₽</label>
+        <input type="number" id="newTablePrice" placeholder="800" value="800">
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="addTable()" style="margin-top:12px;">Добавить стол</button>
+  </div>
+
+  <!-- Existing tables list -->
+  <div id="manageTablesList"></div>
+</div>
+
+</main>
+
+<script>
+const API = '';
+let token = localStorage.getItem('token') || '';
+let userRole = localStorage.getItem('role') || '';
+let userEmail = localStorage.getItem('email') || '';
+let tables = [];
+let pendingCheckInterval = null;
+
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (res.status === 204) return null;
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = text; }
+  if (!res.ok) {
+    const msg = typeof data === 'object' ? (data.message || data.title || JSON.stringify(data)) : data;
+    throw new Error(msg || 'Ошибка ' + res.status);
+  }
+  return data;
+}
+
+async function login() {
+  hideMsg('loginError');
+  try {
+    const data = await api('POST', '/api/Auth/login', {
+      email: document.getElementById('loginEmail').value,
+      password: document.getElementById('loginPassword').value
+    });
+    saveAuth(data);
+    showPage('tables');
+  } catch (e) { showMsg('loginError', e.message); }
+}
+
+async function register() {
+  hideMsg('registerError');
+  try {
+    const data = await api('POST', '/api/Auth/register', {
+      email: document.getElementById('regEmail').value,
+      password: document.getElementById('regPassword').value,
+      fullName: document.getElementById('regName').value,
+      phone: document.getElementById('regPhone').value
+    });
+    saveAuth(data);
+    showPage('tables');
+  } catch (e) { showMsg('registerError', e.message); }
+}
+
+function saveAuth(data) {
+  token = data.token; userRole = data.role; userEmail = data.email;
+  localStorage.setItem('token', token);
+  localStorage.setItem('role', userRole);
+  localStorage.setItem('email', userEmail);
+  startPendingCheck();
+}
+
+function logout() {
+  token = ''; userRole = ''; userEmail = '';
+  localStorage.clear();
+  stopPendingCheck();
+  showPage('login');
+}
+
+// ===== PENDING NOTIFICATIONS =====
+async function updatePendingCount() {
+  if (userRole !== 'Admin') return;
+  try {
+    const all = await api('GET', '/api/Bookings/all');
+    const pendingCount = all.filter(b => b.status === 'Pending').length;
+    const badge = document.getElementById('bellBadge');
+    if (pendingCount > 0) {
+      badge.textContent = pendingCount;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  } catch (e) { /* ignore */ }
+}
+
+function startPendingCheck() {
+  if (userRole !== 'Admin') return;
+  updatePendingCount();
+  if (pendingCheckInterval) clearInterval(pendingCheckInterval);
+  pendingCheckInterval = setInterval(updatePendingCount, 15000); // каждые 15 секунд
+}
+
+function stopPendingCheck() {
+  if (pendingCheckInterval) { clearInterval(pendingCheckInterval); pendingCheckInterval = null; }
+}
+
+async function loadPendingBookings() {
+  try {
+    const all = await api('GET', '/api/Bookings/all');
+    const pending = all.filter(b => b.status === 'Pending');
+    renderBookings(pending, 'pendingBookingsList', true);
+  } catch (e) { console.error(e); }
+}
+
+// ===== PAGES =====
+function showPage(page) {
+  document.querySelectorAll('main > div').forEach(d => d.classList.add('hidden'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const loggedIn = !!token;
+  document.getElementById('userInfo').classList.toggle('hidden', !loggedIn);
+  document.getElementById('userName').textContent = userEmail;
+  document.getElementById('navLogout').classList.toggle('hidden', !loggedIn);
+  document.getElementById('navTables').classList.toggle('hidden', !loggedIn);
+  document.getElementById('navBookings').classList.toggle('hidden', !loggedIn);
+  document.getElementById('navAdmin').classList.toggle('hidden', userRole !== 'Admin');
+  document.getElementById('navManage').classList.toggle('hidden', userRole !== 'Admin');
+  document.getElementById('bellWrapper').classList.toggle('hidden', userRole !== 'Admin');
+  if (!loggedIn && page !== 'register') page = 'login';
+  document.getElementById('page-' + page).classList.remove('hidden');
+  if (page === 'tables') { document.getElementById('navTables').classList.add('active'); loadTables(); }
+  if (page === 'bookings') { document.getElementById('navBookings').classList.add('active'); loadMyBookings(); }
+  if (page === 'admin') { document.getElementById('navAdmin').classList.add('active'); loadAllBookings(); }
+  if (page === 'manage') { document.getElementById('navManage').classList.add('active'); loadManageTables(); }
+  if (page === 'pending') { loadPendingBookings(); updatePendingCount(); }
+}
+
+async function loadTables() {
+  try {
+    tables = await api('GET', '/api/Tables');
+    document.getElementById('tablesGrid').innerHTML = tables.map(t => `
+      <div class="table-card">
+        <span class="type-badge ${t.type === 'Русский' ? 'type-russian' : 'type-pool'}">${t.type}</span>
+        <h3>${t.name}</h3>
+        <div class="price">${t.pricePerHour} ₽ <span>/ час</span></div>
+      </div>
+    `).join('');
+    document.getElementById('bookTable').innerHTML = tables.map(t =>
+      `<option value="${t.id}">${t.name} (${t.type}, ${t.pricePerHour} ₽/ч)</option>`).join('');
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('bookDate').value = tomorrow.toISOString().slice(0, 10);
+    document.getElementById('bookingSection').classList.remove('hidden');
+  } catch (e) { console.error(e); }
+}
+
+async function createBooking() {
+  hideMsg('bookingError'); hideMsg('bookingSuccess');
+  const tableId = parseInt(document.getElementById('bookTable').value);
+  const date = document.getElementById('bookDate').value;
+  const startH = document.getElementById('bookStart').value;
+  const endH = document.getElementById('bookEnd').value;
+  try {
+    const data = await api('POST', '/api/Bookings', {
+      tableId,
+      startTime: date + 'T' + startH.padStart(2, '0') + ':00:00',
+      endTime: date + 'T' + endH.padStart(2, '0') + ':00:00'
+    });
+    showMsg('bookingSuccess', `Заявка отправлена! ${data.tableName}, стоимость: ${data.totalPrice} ₽. Ожидайте подтверждения администратора.`);
+  } catch (e) { showMsg('bookingError', e.message); }
+}
+
+async function loadMyBookings() {
+  try { renderBookings(await api('GET', '/api/Bookings/my'), 'bookingsList', false); }
+  catch (e) { console.error(e); }
+}
+
+async function loadAllBookings() {
+  try { renderBookings(await api('GET', '/api/Bookings/all'), 'adminBookingsList', true); }
+  catch (e) { console.error(e); }
+}
+
+function renderBookings(bookings, containerId, isAdmin) {
+  const container = document.getElementById(containerId);
+  if (!bookings || bookings.length === 0) {
+    container.innerHTML = '<div class="empty-state">Бронирований пока нет</div>';
+    return;
+  }
+  container.innerHTML = bookings.map(b => {
+    const start = new Date(b.startTime);
+    const end = new Date(b.endTime);
+    const dateStr = start.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const timeStr = start.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) +
+                    ' — ' + end.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    let statusClass = 'status-cancelled', statusText = 'Отменена';
+    if (b.status === 'Active') { statusClass = 'status-active'; statusText = 'Подтверждена'; }
+    if (b.status === 'Pending') { statusClass = 'status-pending'; statusText = 'Ожидает подтверждения'; }
+    let buttons = '';
+    if (b.status === 'Pending' && isAdmin) {
+      buttons = `<button class="btn-small btn-save" onclick="confirmBooking(${b.id})" style="margin-top:8px;">Подтвердить</button>
+                 <button class="btn-danger" onclick="cancelBooking(${b.id})" style="margin-top:4px;">Отклонить</button>`;
+    } else if (b.status === 'Active' && isAdmin) {
+      buttons = `<button class="btn-danger" onclick="cancelBooking(${b.id})" style="margin-top:8px;">Отменить</button>`;
+    } else if ((b.status === 'Pending' || b.status === 'Active') && !isAdmin) {
+      buttons = `<button class="btn-danger" onclick="cancelBooking(${b.id})" style="margin-top:8px;">Отменить</button>`;
+    }
+    return `
+      <div class="booking-item">
+        <div class="info">
+          <h4>${b.tableName || 'Стол'}</h4>
+          <p>${dateStr}</p>
+          <p>${timeStr}</p>
+          ${b.userEmail ? `<p style="color:var(--text3);font-size:12px;">${b.userEmail}</p>` : ''}
+          ${b.userPhone ? `<p style="color:var(--gold);font-size:13px;">📞 ${b.userPhone}</p>` : ''}
+        </div>
+        <div class="meta">
+          <div class="cost">${b.totalPrice} ₽</div>
+          <span class="status ${statusClass}">${statusText}</span>
+          ${buttons}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function confirmBooking(id) {
+  if (!confirm('Подтвердить бронирование?')) return;
+  try {
+    await api('POST', `/api/Bookings/${id}/confirm`);
+    updatePendingCount();
+    const pendingPage = !document.getElementById('page-pending').classList.contains('hidden');
+    const adminPage = !document.getElementById('page-admin').classList.contains('hidden');
+    if (pendingPage) loadPendingBookings();
+    if (adminPage) loadAllBookings();
+  } catch (e) { alert(e.message); }
+}
+
+async function cancelBooking(id) {
+  if (!confirm('Отменить бронирование?')) return;
+  try {
+    await api('POST', `/api/Bookings/${id}/cancel`);
+    updatePendingCount();
+    const pendingPage = !document.getElementById('page-pending').classList.contains('hidden');
+    const adminPage = !document.getElementById('page-admin').classList.contains('hidden');
+    if (pendingPage) loadPendingBookings();
+    else if (adminPage) loadAllBookings();
+    else loadMyBookings();
+  } catch (e) { alert(e.message); }
+}
+
+async function loadManageTables() {
+  try {
+    const allTables = await api('GET', '/api/Tables/admin');
+    const container = document.getElementById('manageTablesList');
+    if (!allTables || allTables.length === 0) {
+      container.innerHTML = '<div class="empty-state">Столов пока нет</div>';
+      return;
+    }
+    container.innerHTML = allTables.map(t => `
+      <div class="manage-card" style="${!t.isActive ? 'opacity:0.5;' : ''}">
+        <div class="info">
+          <span class="type-badge ${t.type === 'Русский' ? 'type-russian' : 'type-pool'}" style="margin-bottom:0">${t.type}</span>
+          ${!t.isActive ? '<span style="color:var(--red);font-size:12px;margin-left:8px;">ВЫКЛЮЧЕН</span>' : ''}
+        </div>
+        <div class="actions">
+          <input class="name-input" type="text" id="mName-${t.id}" value="${t.name}" placeholder="Название">
+          <select id="mType-${t.id}">
+            <option value="Русский" ${t.type === 'Русский' ? 'selected' : ''}>Русский</option>
+            <option value="Пул" ${t.type === 'Пул' ? 'selected' : ''}>Пул</option>
+          </select>
+          <input type="number" id="mPrice-${t.id}" value="${t.pricePerHour}" placeholder="Цена">
+          <button class="btn-small btn-save" onclick="updateTable(${t.id})">Сохранить</button>
+          <button class="btn-small" onclick="toggleTable(${t.id})" style="background:${t.isActive ? 'var(--red)' : 'var(--green)'};color:#fff;border:none;">
+            ${t.isActive ? 'Выключить' : 'Включить'}
+          </button>
+          <button class="btn-small btn-delete" onclick="deleteTable(${t.id})">Удалить</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    console.error(e);
+    document.getElementById('manageTablesList').innerHTML = '<div class="empty-state">Ошибка: ' + e.message + '</div>';
+  }
+}
+
+async function addTable() {
+  hideMsg('addTableError'); hideMsg('addTableSuccess');
+  const name = document.getElementById('newTableName').value;
+  const type = document.getElementById('newTableType').value;
+  const pricePerHour = parseFloat(document.getElementById('newTablePrice').value);
+  if (!name) { showMsg('addTableError', 'Укажите название'); return; }
+  if (!pricePerHour || pricePerHour <= 0) { showMsg('addTableError', 'Укажите цену'); return; }
+  try {
+    await api('POST', '/api/Tables', { name, type, pricePerHour });
+    showMsg('addTableSuccess', `Стол "${name}" добавлен`);
+    document.getElementById('newTableName').value = '';
+    loadManageTables();
+  } catch (e) { showMsg('addTableError', e.message); }
+}
+
+async function updateTable(id) {
+  try {
+    await api('PUT', `/api/Tables/${id}`, {
+      name: document.getElementById('mName-' + id).value,
+      type: document.getElementById('mType-' + id).value,
+      pricePerHour: parseFloat(document.getElementById('mPrice-' + id).value)
+    });
+    alert('Стол обновлён');
+    loadManageTables();
+  } catch (e) { alert(e.message); }
+}
+
+async function toggleTable(id) {
+  if (!confirm('Изменить статус стола?')) return;
+  try { await api('POST', `/api/Tables/${id}/toggle`); loadManageTables(); }
+  catch (e) { alert(e.message); }
+}
+
+async function deleteTable(id) {
+  if (!confirm('Удалить стол навсегда? Это действие нельзя отменить.')) return;
+  try { await api('DELETE', `/api/Tables/${id}`); loadManageTables(); }
+  catch (e) { alert(e.message); }
+}
+
+function showMsg(id, text) { const el = document.getElementById(id); el.textContent = text; el.style.display = 'block'; }
+function hideMsg(id) { document.getElementById(id).style.display = 'none'; }
+
+// ===== INIT =====
+showPage(token ? 'tables' : 'login');
+if (token && userRole === 'Admin') startPendingCheck();
+</script>
+</body>
+</html>
